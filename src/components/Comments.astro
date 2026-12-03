@@ -17,7 +17,7 @@ const ariaLabel = ariaLabels[giscusLang];
 {
   showComments && (
     <section
-      class="payuzs-comments print:hidden"
+      class="payuzs-comments"
       aria-label={ariaLabel}
       data-giscus-lang={giscusLang}
     >
@@ -99,5 +99,11 @@ const ariaLabel = ariaLabels[giscusLang];
     margin-top: 2rem;
     padding-top: 2rem;
     border-top: 1px solid var(--sl-color-hairline);
+  }
+
+  @media print {
+    .payuzs-comments {
+      display: none;
+    }
   }
 </style>
