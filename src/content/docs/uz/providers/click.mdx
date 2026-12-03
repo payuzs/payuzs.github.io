@@ -1,0 +1,43 @@
+---
+title: Click integratsiyasi
+description: Click to'lov havolalari, Prepare/Complete webhook'lari va Merchant Shop API bo'yicha to'liq qo'llanma.
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+`@payuzs/click` (`@payuzs/sdk/click` orqali ham mavjud) Click to'lov sahifasiga yo'naltirish, Prepare/Complete/Cancel webhook'larini qayta ishlash va Merchant Shop API status/qaytarish so'rovlarini qamrab oladi.
+
+## To'lov hayotiy sikli
+
+<Steps>
+1. **To'lov havolasini yarating:** `click.generatePaymentUrl(...)` orqali URL oling va foydalanuvchini `my.click.uz` (yoki ilova uchun `clickuz://`) ga yo'naltiring.
+2. **`Prepare` (`action = 0`) ni qayta ishlang:** Click kartadan pul yechishdan oldin webhook yuboradi. Buyurtma va summani tekshirib, `{ merchantPrepareId }` qaytaring.
+3. **`Complete` (`action = 1`) ni qayta ishlang:** Click to'lov tasdiqlangach (yoki `error < 0` bo'lganda bekor qilingach) xabar beradi. Buyurtmani to'langan deb belgilab, `{ merchantConfirmId }` qaytaring.
+4. **Shop API orqali tekshirish yoki qaytarish:** Zarur bo'lganda `merchantUserId` bilan `checkTransaction` yoki `refundTransaction` chaqiring.
+</Steps>
+
+## Express va Hono integratsiyasi
+
+```ts
+// Standart Web Request bilan Hono misoli
+import { ClickWebhookHandler } from "@payuzs/sdk";
+import { Hono } from "hono";
+
+const app = new Hono();
+const clickHandler = new ClickWebhookHandler({
+  serviceId: "12345",
+  merchantId: "67890",
+  secretKey: "demo_secret",
+  onPrepare: async (ctx) => ({ merchantPrepareId: `prep_${ctx.merchantTransId}` }),
+  onComplete: async (ctx) => ({ merchantConfirmId: `conf_${ctx.merchantTransId}` }),
+});
+
+app.post("/api/click/webhook", async (c) => {
+  const result = await clickHandler.handleRequest(c.req.raw);
+  return c.json(result);
+});
+```
+
+<Aside type="caution">
+  Hech qachon `secretKey` yoki `merchantUserId` qiymatlarini frontend kodida saqlamang yoki Git'ga commit qilmang. Production muhitda environment o'zgaruvchilaridan foydalaning.
+</Aside>

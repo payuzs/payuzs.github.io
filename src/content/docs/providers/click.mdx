@@ -1,0 +1,43 @@
+---
+title: Click Integration
+description: End-to-end guide for Click checkout URLs, Prepare/Complete webhooks, and Merchant Shop API.
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+`@payuzs/click` (also re-exported via `@payuzs/sdk/click`) covers Click's redirect checkout flow, Prepare/Complete/Cancel webhook handling, and Merchant Shop API status/reversal calls.
+
+## Payment Lifecycle
+
+<Steps>
+1. **Create a checkout URL** with `click.generatePaymentUrl(...)` and redirect the customer to `my.click.uz` (or `clickuz://` for mobile app links).
+2. **Handle `Prepare` (`action = 0`)**: Click sends a webhook before charging the card. Verify the order and amount, reserve the order, and return `{ merchantPrepareId }`.
+3. **Handle `Complete` (`action = 1`)**: Click notifies your backend after payment confirmation (or cancellation when `error < 0`). Mark the order paid and return `{ merchantConfirmId }`.
+4. **Verify or reverse via Shop API**: Optionally call `checkTransaction` or `refundTransaction` using your `merchantUserId`.
+</Steps>
+
+## Express & Hono Integration
+
+```ts
+// Hono example using standard Web Request
+import { ClickErrorCode, ClickWebhookHandler } from "@payuzs/sdk";
+import { Hono } from "hono";
+
+const app = new Hono();
+const clickHandler = new ClickWebhookHandler({
+  serviceId: "12345",
+  merchantId: "67890",
+  secretKey: "demo_secret",
+  onPrepare: async (ctx) => ({ merchantPrepareId: `prep_${ctx.merchantTransId}` }),
+  onComplete: async (ctx) => ({ merchantConfirmId: `conf_${ctx.merchantTransId}` }),
+});
+
+app.post("/api/click/webhook", async (c) => {
+  const result = await clickHandler.handleRequest(c.req.raw);
+  return c.json(result);
+});
+```
+
+<Aside type="caution">
+  Never hardcode `secretKey` or `merchantUserId` in client-side code or commit real credentials into source control. Load them from environment variables in production.
+</Aside>

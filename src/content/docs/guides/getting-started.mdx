@@ -1,0 +1,76 @@
+---
+title: Getting Started
+description: Install @payuzs/sdk and run your first Click checkout and webhook integration.
+---
+
+import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
+
+`@payuzs/sdk` is a zero-dependency TypeScript/JavaScript SDK for Uzbekistan's payment systems and Banking-as-a-Service (BaaS) APIs.
+
+<Aside type="note">
+  Packages are currently at `0.1.0` in [`payuzs/payuzs`](https://github.com/payuzs/payuzs) while initial npm publishing is being prepared.
+</Aside>
+
+## Installation
+
+<Tabs>
+  <TabItem label="npm">
+    ```bash
+    npm install @payuzs/sdk
+    ```
+  </TabItem>
+  <TabItem label="pnpm">
+    ```bash
+    pnpm add @payuzs/sdk
+    ```
+  </TabItem>
+  <TabItem label="bun">
+    ```bash
+    bun add @payuzs/sdk
+    ```
+  </TabItem>
+</Tabs>
+
+You can import everything from `@payuzs/sdk` or use subpath exports (`@payuzs/sdk/click`, `@payuzs/sdk/core`) for smaller bundles.
+
+## Quick Start (Click)
+
+```ts
+import { ClickClient, ClickErrorCode, ClickWebhookHandler } from "@payuzs/sdk";
+
+const click = new ClickClient({
+  serviceId: "12345",
+  merchantId: "67890",
+  secretKey: "demo_secret",
+  merchantUserId: "11111", // required only for Merchant Shop API calls
+});
+
+// 1. Generate a checkout URL
+const paymentUrl = click.generatePaymentUrl({
+  amount: 50000,
+  transactionParam: "order_1001",
+  returnUrl: "https://example.com/payment/return",
+});
+
+// 2. Handle Click Prepare / Complete webhooks
+const webhook = new ClickWebhookHandler({
+  serviceId: "12345",
+  merchantId: "67890",
+  secretKey: "demo_secret",
+  onPrepare: async (ctx) => {
+    if (ctx.merchantTransId === "invalid_order") {
+      return ClickErrorCode.UserNotFound;
+    }
+    return { merchantPrepareId: `prep_${ctx.merchantTransId}` };
+  },
+  onComplete: async (ctx) => {
+    return { merchantConfirmId: `conf_${ctx.merchantTransId}` };
+  },
+});
+```
+
+## Framework Examples
+
+Runnable server examples with tests are available in [`payuzs/payuzs`](https://github.com/payuzs/payuzs):
+- [`examples/express`](https://github.com/payuzs/payuzs/tree/main/examples/express) — Express webhook route
+- [`examples/hono`](https://github.com/payuzs/payuzs/tree/main/examples/hono) — Hono webhook route using Web `Request`

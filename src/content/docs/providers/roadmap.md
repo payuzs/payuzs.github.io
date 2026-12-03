@@ -1,0 +1,17 @@
+---
+title: Provider Roadmap
+description: Supported and planned Uzbekistan payment gateways and Banking-as-a-Service (BaaS) integrations.
+---
+
+`payuzs` is expanding from Click into Uzbekistan's broader payment gateway and Banking-as-a-Service (BaaS) ecosystem.
+
+## Current & Planned Providers
+
+| Provider / Area | Status | Planned Scope |
+| --- | --- | --- |
+| **Click** (`@payuzs/click`) | Implemented (`0.1.0`) | Checkout URLs, return param parsing, Prepare/Complete/Cancel webhooks, Shop API status & refund |
+| **Payme** | Planned | Merchant JSON-RPC (`CheckPerformTransaction`, `CreateTransaction`, `PerformTransaction`, `CancelTransaction`), checkout links |
+| **Uzum Bank / Pay** | Planned | Checkout & webhook verification |
+| **Paynet / Uzcard / Humo / BaaS APIs** | Community requests open | Tracked via [Provider Request issues](https://github.com/payuzs/.github/blob/main/.github/ISSUE_TEMPLATE/provider_request.yml) |
+
+Want to request or help build an integration? Open a **Provider / BaaS Integration Request** in [`payuzs/payuzs`](https://github.com/payuzs/payuzs/issues/new/choose).

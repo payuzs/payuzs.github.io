@@ -1,0 +1,34 @@
+---
+title: payuzs
+description: Единый open-source SDK и документация для платёжных шлюзов и Banking-as-a-Service (BaaS) API Узбекистана.
+template: splash
+hero:
+  tagline: Единый TypeScript SDK без внешних зависимостей и понятная документация по платёжным системам и BaaS API Узбекистана.
+  actions:
+    - text: Начать работу
+      link: /ru/guides/getting-started/
+      icon: right-arrow
+    - text: Интеграция Click
+      link: /ru/providers/click/
+      variant: minimal
+      icon: external
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+## Почему payuzs?
+
+<CardGrid stagger>
+  <Card title="Единый API для интеграций" icon="rocket">
+    Унифицированный TypeScript-интерфейс вместо разрозненной документации, разных форматов подписей и кодов ошибок.
+  </Card>
+  <Card title="Без внешних зависимостей" icon="puzzle">
+    Работает на стандартных Web Crypto и `fetch` — совместим с Node.js, Bun, Deno, Cloudflare Workers, Express и Hono.
+  </Card>
+  <Card title="Проверенная документация" icon="open-book">
+    Подробные руководства по ссылкам на оплату, webhook'ам Prepare/Complete, проверке подписи, статусам и возвратам.
+  </Card>
+  <Card title="Три языка" icon="translate">
+    Вся документация поддерживается на английском, узбекском и русском языках.
+  </Card>
+</CardGrid>
