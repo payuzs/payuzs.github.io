@@ -37,6 +37,9 @@ export default defineConfig({
       editLink: {
         baseUrl: "https://github.com/payuzs/payuzs.github.io/edit/main/",
       },
+      components: {
+        Footer: "./src/components/Footer.astro",
+      },
       sidebar: [
         {
           label: "Getting Started",
