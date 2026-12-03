@@ -165,6 +165,7 @@ export default defineConfig({
               ru: "Документация",
             },
           },
+          exclude: ["/googleb6f8ea78447057d4.html"],
         }),
       ],
       sidebar: [
