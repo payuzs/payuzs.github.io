@@ -1,0 +1,100 @@
+---
+const { entry, lang } = Astro.locals.starlightRoute;
+
+const isSplash = entry.data.template === "splash" || Boolean(entry.data.hero);
+const isNotFound = entry.id === "404" || entry.id.endsWith("/404");
+const showComments = !isSplash && !isNotFound;
+
+const giscusLang = lang === "uz" || lang === "ru" ? lang : "en";
+const ariaLabels = {
+  en: "Comments",
+  uz: "Izohlar",
+  ru: "Комментарии",
+} as const;
+const ariaLabel = ariaLabels[giscusLang];
+---
+
+{
+  showComments && (
+    <section
+      class="payuzs-comments print:hidden"
+      aria-label={ariaLabel}
+      data-giscus-lang={giscusLang}
+    >
+      <div class="giscus" />
+    </section>
+  )
+}
+
+{
+  showComments && (
+    <script>
+      const GISCUS_ORIGIN = "https://giscus.app";
+
+      function getStarlightTheme(): "light" | "dark" {
+        return document.documentElement.dataset.theme === "light" ? "light" : "dark";
+      }
+
+      function mountGiscus() {
+        const container = document.querySelector<HTMLElement>(".payuzs-comments");
+        if (!container || container.dataset.giscusMounted === "true") return;
+        container.dataset.giscusMounted = "true";
+
+        let syncedTheme = getStarlightTheme();
+
+        const syncTheme = () => {
+          const nextTheme = getStarlightTheme();
+          if (nextTheme === syncedTheme) return;
+          const iframe = container.querySelector<HTMLIFrameElement>("iframe.giscus-frame");
+          if (!iframe?.contentWindow) return;
+          syncedTheme = nextTheme;
+          iframe.contentWindow.postMessage(
+            { giscus: { setConfig: { theme: nextTheme } } },
+            GISCUS_ORIGIN,
+          );
+        };
+
+        const script = document.createElement("script");
+        script.src = `${GISCUS_ORIGIN}/client.js`;
+        script.async = true;
+        script.crossOrigin = "anonymous";
+        script.setAttribute("data-repo", "payuzs/.github");
+        script.setAttribute("data-repo-id", "R_kgDOV7kBuA");
+        script.setAttribute("data-category", "General");
+        script.setAttribute("data-category-id", "DIC_kwDOV7kBuM4DL8cR");
+        script.setAttribute("data-mapping", "pathname");
+        script.setAttribute("data-strict", "1");
+        script.setAttribute("data-reactions-enabled", "1");
+        script.setAttribute("data-emit-metadata", "0");
+        script.setAttribute("data-input-position", "top");
+        script.setAttribute("data-theme", syncedTheme);
+        script.setAttribute("data-lang", container.dataset.giscusLang || "en");
+        script.setAttribute("data-loading", "lazy");
+        container.appendChild(script);
+
+        const observer = new MutationObserver(syncTheme);
+        observer.observe(document.documentElement, {
+          attributes: true,
+          attributeFilter: ["data-theme"],
+        });
+
+        window.addEventListener("message", (event) => {
+          if (event.origin === GISCUS_ORIGIN && event.data?.giscus) {
+            syncTheme();
+          }
+        });
+      }
+
+      mountGiscus();
+      document.addEventListener("astro:page-load", mountGiscus);
+    </script>
+  )
+}
+
+<style>
+  .payuzs-comments {
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--sl-color-hairline);
+  }
+</style>
