@@ -15,3 +15,10 @@ description: Поддерживаемые и планируемые платёж
 | **Paynet / Uzcard / Humo / BaaS API** | Запросы сообщества открыты | Отслеживаются через [шаблон запроса провайдера](https://github.com/payuzs/.github/blob/main/.github/ISSUE_TEMPLATE/provider_request.yml) |
 
 Хотите предложить интеграцию или помочь с разработкой? Откройте **Provider / BaaS Integration Request** в [`payuzs/payuzs`](https://github.com/payuzs/payuzs/issues/new/choose).
+
+## Официальная документация провайдеров
+
+Проверено по официальным источникам (`2026-12-03`):
+
+- **Click:** [Документация разработчика Click](https://docs.click.uz/) ([Shop API](https://docs.click.uz/shop-api), [Merchant API](https://docs.click.uz/merchant-api))
+- **Payme:** [Документация Payme Business](https://developer.help.paycom.uz/) ([Протокол Merchant API](https://developer.help.paycom.uz/protokol-merchant-api/), [Методы Merchant API](https://developer.help.paycom.uz/metody-merchant-api/), [Инициализация платежей](https://developer.help.paycom.uz/initsializatsiya-platezhey/))

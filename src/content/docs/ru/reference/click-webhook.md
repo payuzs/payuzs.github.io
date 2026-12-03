@@ -52,3 +52,11 @@ md5(click_trans_id + service_id + secretKey + merchant_trans_id + [merchant_prep
 | `-7` | `ErrorUpdate` | `Failed to update user` |
 | `-8` | `ErrorRequest` | `Error in request from click` |
 | `-9` | `TransactionCanceled` | `Transaction cancelled` |
+
+## Официальные источники
+
+Проверено по официальной документации Click (`2026-12-03`):
+
+- [Обзор Click Shop API](https://docs.click.uz/shop-api)
+- [Запросы Click Shop API (Prepare / Complete)](https://docs.click.uz/shop-api/requests)
+- [Коды ошибок Click Shop API](https://docs.click.uz/shop-api/errors)

@@ -20,7 +20,7 @@ import { Aside, Steps } from '@astrojs/starlight/components';
 
 ```ts
 // Hono example using standard Web Request
-import { ClickErrorCode, ClickWebhookHandler } from "@payuzs/sdk";
+import { ClickWebhookHandler } from "@payuzs/sdk";
 import { Hono } from "hono";
 
 const app = new Hono();
@@ -41,3 +41,12 @@ app.post("/api/click/webhook", async (c) => {
 <Aside type="caution">
   Never hardcode `secretKey` or `merchantUserId` in client-side code or commit real credentials into source control. Load them from environment variables in production.
 </Aside>
+
+## Official References
+
+Verified against official Click documentation on `2026-12-03`:
+
+- [Click Developer Documentation](https://docs.click.uz/en/)
+- [Click Checkout (Click Button)](https://docs.click.uz/en/click-button)
+- [Click Shop API (Webhooks)](https://docs.click.uz/en/shop-api)
+- [Click Merchant API](https://docs.click.uz/en/merchant-api)

@@ -34,3 +34,11 @@ description: Справочник API ClickClient для генерации сс
   - С `merchantTransId`: `GET /payment/status_by_mti/{serviceId}/{merchantTransId}/{date}` (`paymentDate` по умолчанию равен сегодняшней дате UTC `YYYY-MM-DD`)
 - **`refundTransaction({ paymentId })`**
   - Выполняет `DELETE /payment/reversal/{serviceId}/{paymentId}`
+
+## Официальные источники
+
+Проверено по официальной документации Click (`2026-12-03`):
+
+- [Click Checkout (Click Button)](https://docs.click.uz/click-button)
+- [Обзор Click Merchant API](https://docs.click.uz/merchant-api)
+- [Запросы Click Merchant API](https://docs.click.uz/merchant-api/requests)

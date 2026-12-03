@@ -52,3 +52,11 @@ To prevent false rejections when gateways or parsers normalize numbers (e.g. `"5
 | `-7` | `ErrorUpdate` | `Failed to update user` |
 | `-8` | `ErrorRequest` | `Error in request from click` |
 | `-9` | `TransactionCanceled` | `Transaction cancelled` |
+
+## Official References
+
+Verified against official Click documentation on `2026-12-03`:
+
+- [Click Shop API Overview](https://docs.click.uz/en/shop-api)
+- [Click Shop API Requests (Prepare / Complete)](https://docs.click.uz/en/shop-api/requests)
+- [Click Shop API Error Codes](https://docs.click.uz/en/shop-api/errors)

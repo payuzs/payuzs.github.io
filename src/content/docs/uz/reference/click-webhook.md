@@ -52,3 +52,11 @@ Son formatlari turlicha kelishi sababli (`"50000"`, `"50000.00"` yoki `50000`) s
 | `-7` | `ErrorUpdate` | `Failed to update user` |
 | `-8` | `ErrorRequest` | `Error in request from click` |
 | `-9` | `TransactionCanceled` | `Transaction cancelled` |
+
+## Rasmiy manbalar
+
+`2026-12-03` sanasida Click rasmiy hujjatlari asosida tekshirilgan:
+
+- [Click Shop API umumiy ma'lumot](https://docs.click.uz/uz/shop-api)
+- [Click Shop API so'rovlari (Prepare / Complete)](https://docs.click.uz/uz/shop-api/requests)
+- [Click Shop API xatolik kodlari](https://docs.click.uz/uz/shop-api/errors)

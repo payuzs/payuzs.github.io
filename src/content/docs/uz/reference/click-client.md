@@ -34,3 +34,11 @@ Ikkala metod ham avtomatik ravishda `Auth: <merchantUserId>:<sha1(timestamp + se
   - `merchantTransId` bilan: `GET /payment/status_by_mti/{serviceId}/{merchantTransId}/{date}` (`paymentDate` standart holatda bugungi UTC `YYYY-MM-DD`)
 - **`refundTransaction({ paymentId })`**
   - `DELETE /payment/reversal/{serviceId}/{paymentId}` so'rovini yuboradi
+
+## Rasmiy manbalar
+
+`2026-12-03` sanasida Click rasmiy hujjatlari asosida tekshirilgan:
+
+- [Click Checkout (Click Button)](https://docs.click.uz/uz/click-button)
+- [Click Merchant API umumiy ma'lumot](https://docs.click.uz/uz/merchant-api)
+- [Click Merchant API so'rovlari](https://docs.click.uz/uz/merchant-api/requests)

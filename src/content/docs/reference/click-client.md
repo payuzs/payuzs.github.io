@@ -34,3 +34,11 @@ Both methods generate the `Auth: <merchantUserId>:<sha1(timestamp + secretKey)>:
   - With `merchantTransId`: `GET /payment/status_by_mti/{serviceId}/{merchantTransId}/{date}` (`paymentDate` defaults to today's UTC `YYYY-MM-DD`)
 - **`refundTransaction({ paymentId })`**
   - Calls `DELETE /payment/reversal/{serviceId}/{paymentId}`
+
+## Official References
+
+Verified against official Click documentation on `2026-12-03`:
+
+- [Click Checkout (Click Button)](https://docs.click.uz/en/click-button)
+- [Click Merchant API Overview](https://docs.click.uz/en/merchant-api)
+- [Click Merchant API Requests](https://docs.click.uz/en/merchant-api/requests)
