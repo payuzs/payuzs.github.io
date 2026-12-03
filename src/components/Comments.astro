@@ -40,9 +40,11 @@ const ariaLabel = ariaLabels[giscusLang];
         if (!container || container.dataset.giscusMounted === "true") return;
         container.dataset.giscusMounted = "true";
 
+        let isReady = false;
         let syncedTheme = getStarlightTheme();
 
         const syncTheme = () => {
+          if (!isReady) return;
           const nextTheme = getStarlightTheme();
           if (nextTheme === syncedTheme) return;
           const iframe = container.querySelector<HTMLIFrameElement>("iframe.giscus-frame");
@@ -72,7 +74,7 @@ const ariaLabel = ariaLabels[giscusLang];
         script.setAttribute("data-loading", "lazy");
         container.appendChild(script);
 
-        const observer = new MutationObserver(syncTheme);
+        const observer = new MutationObserver(() => syncTheme());
         observer.observe(document.documentElement, {
           attributes: true,
           attributeFilter: ["data-theme"],
@@ -80,6 +82,7 @@ const ariaLabel = ariaLabels[giscusLang];
 
         window.addEventListener("message", (event) => {
           if (event.origin === GISCUS_ORIGIN && event.data?.giscus) {
+            isReady = true;
             syncTheme();
           }
         });
