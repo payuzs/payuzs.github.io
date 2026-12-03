@@ -12,7 +12,7 @@ import { Aside, Steps } from '@astrojs/starlight/components';
 <Steps>
 1. **To'lov havolasini yarating:** `click.generatePaymentUrl(...)` orqali URL oling va foydalanuvchini `my.click.uz` (yoki ilova uchun `clickuz://`) ga yo'naltiring.
 2. **`Prepare` (`action = 0`) ni qayta ishlang:** Click kartadan pul yechishdan oldin webhook yuboradi. Buyurtma va summani tekshirib, `{ merchantPrepareId }` qaytaring.
-3. **`Complete` (`action = 1`) ni qayta ishlang:** Click to'lov tasdiqlangach (yoki `error < 0` bo'lganda bekor qilingach) xabar beradi. Buyurtmani to'langan deb belgilab, `{ merchantConfirmId }` qaytaring.
+3. **`Complete` (`action = 1`) ni qayta ishlang:** `error === 0` bo'lganda Click to'lov tasdiqlanganini bildiradi — buyurtmani to'langan deb belgilab, `{ merchantConfirmId }` qaytaring. `error < 0` bo'lganda esa to'lov bekor qilingan bo'ladi — `onCancel` orqali bekor qilishni bajaring va buyurtmani to'langan deb belgilamang.
 4. **Shop API orqali tekshirish yoki qaytarish:** Zarur bo'lganda `merchantUserId` bilan `checkTransaction` yoki `refundTransaction` chaqiring.
 </Steps>
 

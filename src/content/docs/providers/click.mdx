@@ -12,7 +12,7 @@ import { Aside, Steps } from '@astrojs/starlight/components';
 <Steps>
 1. **Create a checkout URL** with `click.generatePaymentUrl(...)` and redirect the customer to `my.click.uz` (or `clickuz://` for mobile app links).
 2. **Handle `Prepare` (`action = 0`)**: Click sends a webhook before charging the card. Verify the order and amount, reserve the order, and return `{ merchantPrepareId }`.
-3. **Handle `Complete` (`action = 1`)**: Click notifies your backend after payment confirmation (or cancellation when `error < 0`). Mark the order paid and return `{ merchantConfirmId }`.
+3. **Handle `Complete` (`action = 1`)**: When `error === 0`, Click confirms the payment—mark the order paid and return `{ merchantConfirmId }`. When `error < 0`, Click reports a failed or canceled payment—invoke `onCancel` and do **not** mark the order paid.
 4. **Verify or reverse via Shop API**: Optionally call `checkTransaction` or `refundTransaction` using your `merchantUserId`.
 </Steps>
 

@@ -14,6 +14,17 @@ import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
 ## Installation
 
 <Tabs>
+  <TabItem label="From source (pre-release)">
+    ```bash
+    git clone https://github.com/payuzs/payuzs.git
+    cd payuzs
+    pnpm install
+    pnpm run build
+    pnpm --filter '@payuzs/*' pack --pack-destination ./tarballs
+    # In your project:
+    # pnpm add /path/to/payuzs/tarballs/payuzs-core-0.1.0.tgz /path/to/payuzs/tarballs/payuzs-click-0.1.0.tgz /path/to/payuzs/tarballs/payuzs-sdk-0.1.0.tgz
+    ```
+  </TabItem>
   <TabItem label="npm">
     ```bash
     npm install @payuzs/sdk
@@ -58,8 +69,13 @@ const webhook = new ClickWebhookHandler({
   merchantId: "67890",
   secretKey: "demo_secret",
   onPrepare: async (ctx) => {
+    // Load the order from your database and verify both existence and exact amount
     if (ctx.merchantTransId === "invalid_order") {
       return ClickErrorCode.UserNotFound;
+    }
+    const expectedAmount = 50000;
+    if (Number(ctx.amount) !== expectedAmount) {
+      return ClickErrorCode.IncorrectAmount;
     }
     return { merchantPrepareId: `prep_${ctx.merchantTransId}` };
   },

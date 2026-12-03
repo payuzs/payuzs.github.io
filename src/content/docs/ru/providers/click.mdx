@@ -12,7 +12,7 @@ import { Aside, Steps } from '@astrojs/starlight/components';
 <Steps>
 1. **Создайте ссылку на оплату** с помощью `click.generatePaymentUrl(...)` и перенаправьте пользователя на `my.click.uz` (или `clickuz://` для приложения).
 2. **Обработайте `Prepare` (`action = 0`):** Click отправляет запрос перед списанием средств. Проверьте заказ и сумму, затем верните `{ merchantPrepareId }`.
-3. **Обработайте `Complete` (`action = 1`):** Click уведомляет ваш сервер о подтверждении оплаты (или об отмене при `error < 0`). Отметьте заказ оплаченным и верните `{ merchantConfirmId }`.
+3. **Обработайте `Complete` (`action = 1`):** При `error === 0` Click подтверждает оплату — отметьте заказ оплаченным и верните `{ merchantConfirmId }`. При `error < 0` платёж отменён или завершился ошибкой — обработайте отмену в `onCancel` и **не** отмечайте заказ оплаченным.
 4. **Проверяйте статус или делайте возврат через Shop API:** При необходимости вызывайте `checkTransaction` или `refundTransaction` с вашим `merchantUserId`.
 </Steps>
 
