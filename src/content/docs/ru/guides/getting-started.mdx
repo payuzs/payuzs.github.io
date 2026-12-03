@@ -1,0 +1,92 @@
+---
+title: Быстрый старт
+description: Установка @payuzs/sdk и первый запуск интеграции оплаты и webhook'ов Click.
+---
+
+import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
+
+`@payuzs/sdk` — TypeScript/JavaScript SDK без внешних зависимостей для платёжных систем и Banking-as-a-Service (BaaS) API Узбекистана.
+
+<Aside type="note">
+  Пакеты сейчас находятся на версии `0.1.0` в [`payuzs/payuzs`](https://github.com/payuzs/payuzs), пока готовится первая публикация в npm.
+</Aside>
+
+## Установка
+
+<Tabs>
+  <TabItem label="Из исходников (до релиза)">
+    ```bash
+    git clone https://github.com/payuzs/payuzs.git
+    cd payuzs
+    pnpm install
+    pnpm run build
+    pnpm --filter '@payuzs/*' pack --pack-destination ./tarballs
+    # В вашем проекте:
+    # pnpm add /path/to/payuzs/tarballs/payuzs-core-0.1.0.tgz /path/to/payuzs/tarballs/payuzs-click-0.1.0.tgz /path/to/payuzs/tarballs/payuzs-sdk-0.1.0.tgz
+    ```
+  </TabItem>
+  <TabItem label="npm">
+    ```bash
+    npm install @payuzs/sdk
+    ```
+  </TabItem>
+  <TabItem label="pnpm">
+    ```bash
+    pnpm add @payuzs/sdk
+    ```
+  </TabItem>
+  <TabItem label="bun">
+    ```bash
+    bun add @payuzs/sdk
+    ```
+  </TabItem>
+</Tabs>
+
+Вы можете импортировать всё из `@payuzs/sdk` или использовать subpath-экспорты (`@payuzs/sdk/click`, `@payuzs/sdk/core`) для минимального бандла.
+
+## Быстрый старт (Click)
+
+```ts
+import { ClickClient, ClickErrorCode, ClickWebhookHandler } from "@payuzs/sdk";
+
+const click = new ClickClient({
+  serviceId: "12345",
+  merchantId: "67890",
+  secretKey: "demo_secret",
+  merchantUserId: "11111", // требуется только для запросов Merchant Shop API
+});
+
+// 1. Генерация ссылки на оплату
+const paymentUrl = click.generatePaymentUrl({
+  amount: 50000,
+  transactionParam: "order_1001",
+  returnUrl: "https://example.com/payment/return",
+});
+
+// 2. Обработка webhook'ов Click Prepare / Complete
+const webhook = new ClickWebhookHandler({
+  serviceId: "12345",
+  merchantId: "67890",
+  secretKey: "demo_secret",
+  onPrepare: async (ctx) => {
+    // Загрузите заказ из БД и проверьте его наличие и точную сумму
+    if (ctx.merchantTransId === "invalid_order") {
+      return ClickErrorCode.UserNotFound;
+    }
+    const expectedAmount = 50000;
+    if (Number(ctx.amount) !== expectedAmount) {
+      return ClickErrorCode.IncorrectAmount;
+    }
+    return { merchantPrepareId: `prep_${ctx.merchantTransId}` };
+  },
+  onComplete: async (ctx) => {
+    return { merchantConfirmId: `conf_${ctx.merchantTransId}` };
+  },
+});
+```
+
+## Примеры для фреймворков
+
+Рабочие примеры с тестами доступны в [`payuzs/payuzs`](https://github.com/payuzs/payuzs):
+- [`examples/express`](https://github.com/payuzs/payuzs/tree/main/examples/express) — маршрут webhook для Express
+- [`examples/hono`](https://github.com/payuzs/payuzs/tree/main/examples/hono) — маршрут webhook для Hono на базе Web `Request`

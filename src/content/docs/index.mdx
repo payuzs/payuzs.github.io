@@ -1,0 +1,34 @@
+---
+title: payuzs
+description: Unified open-source payment gateway and Banking-as-a-Service (BaaS) SDKs and documentation for Uzbekistan.
+template: splash
+hero:
+  tagline: Unified, zero-dependency TypeScript SDKs and clear developer docs for Uzbekistan's payment systems and BaaS APIs.
+  actions:
+    - text: Get Started
+      link: /guides/getting-started/
+      icon: right-arrow
+    - text: Click Integration
+      link: /providers/click/
+      variant: minimal
+      icon: external
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+## Why payuzs?
+
+<CardGrid stagger>
+  <Card title="Unified Developer Experience" icon="rocket">
+    One consistent TypeScript API across payment providers instead of juggling incompatible docs, signature rules, and error formats.
+  </Card>
+  <Card title="Zero Runtime Dependencies" icon="puzzle">
+    Built on standard Web Crypto and `fetch` — runs cleanly in Node.js, Bun, Deno, Cloudflare Workers, Express, and Hono.
+  </Card>
+  <Card title="Verified Provider Docs" icon="open-book">
+    Clear guides for checkout URLs, Prepare/Complete webhooks, signature verification, status checks, and refunds.
+  </Card>
+  <Card title="Three Languages" icon="translate">
+    Every guide and reference is maintained in English, Uzbek, and Russian for Uzbekistan's developer community.
+  </Card>
+</CardGrid>

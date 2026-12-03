@@ -1,0 +1,92 @@
+---
+title: Boshlash
+description: "@payuzs/sdk paketini o'rnatish va Click to'lov hamda webhook integratsiyasini ishga tushirish."
+---
+
+import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
+
+`@payuzs/sdk` — O'zbekiston to'lov tizimlari va Banking-as-a-Service (BaaS) API'lari uchun tashqi bog'liqliklarsiz TypeScript/JavaScript SDK.
+
+<Aside type="note">
+  Paketlar hozirda [`payuzs/payuzs`](https://github.com/payuzs/payuzs) repozitoriyasida `0.1.0` versiyada bo'lib, npm'ga dastlabki chiqarishga tayyorlanmoqda.
+</Aside>
+
+## O'rnatish
+
+<Tabs>
+  <TabItem label="Manbadan (relizdan oldin)">
+    ```bash
+    git clone https://github.com/payuzs/payuzs.git
+    cd payuzs
+    pnpm install
+    pnpm run build
+    pnpm --filter '@payuzs/*' pack --pack-destination ./tarballs
+    # Loyihangizda:
+    # pnpm add /path/to/payuzs/tarballs/payuzs-core-0.1.0.tgz /path/to/payuzs/tarballs/payuzs-click-0.1.0.tgz /path/to/payuzs/tarballs/payuzs-sdk-0.1.0.tgz
+    ```
+  </TabItem>
+  <TabItem label="npm">
+    ```bash
+    npm install @payuzs/sdk
+    ```
+  </TabItem>
+  <TabItem label="pnpm">
+    ```bash
+    pnpm add @payuzs/sdk
+    ```
+  </TabItem>
+  <TabItem label="bun">
+    ```bash
+    bun add @payuzs/sdk
+    ```
+  </TabItem>
+</Tabs>
+
+Hammasini `@payuzs/sdk` dan import qilishingiz yoki kichikroq bundle uchun `@payuzs/sdk/click` va `@payuzs/sdk/core` yo'llaridan foydalanishingiz mumkin.
+
+## Tez boshlash (Click)
+
+```ts
+import { ClickClient, ClickErrorCode, ClickWebhookHandler } from "@payuzs/sdk";
+
+const click = new ClickClient({
+  serviceId: "12345",
+  merchantId: "67890",
+  secretKey: "demo_secret",
+  merchantUserId: "11111", // faqat Merchant Shop API so'rovlari uchun kerak
+});
+
+// 1. To'lov sahifasi havolasini yaratish
+const paymentUrl = click.generatePaymentUrl({
+  amount: 50000,
+  transactionParam: "order_1001",
+  returnUrl: "https://example.com/payment/return",
+});
+
+// 2. Click Prepare / Complete webhook'larini qayta ishlash
+const webhook = new ClickWebhookHandler({
+  serviceId: "12345",
+  merchantId: "67890",
+  secretKey: "demo_secret",
+  onPrepare: async (ctx) => {
+    // Buyurtmani bazadan yuklab, mavjudligi va aniq summasini tekshiring
+    if (ctx.merchantTransId === "invalid_order") {
+      return ClickErrorCode.UserNotFound;
+    }
+    const expectedAmount = 50000;
+    if (Number(ctx.amount) !== expectedAmount) {
+      return ClickErrorCode.IncorrectAmount;
+    }
+    return { merchantPrepareId: `prep_${ctx.merchantTransId}` };
+  },
+  onComplete: async (ctx) => {
+    return { merchantConfirmId: `conf_${ctx.merchantTransId}` };
+  },
+});
+```
+
+## Freymvork misollari
+
+Testlar bilan ishlaydigan server misollari [`payuzs/payuzs`](https://github.com/payuzs/payuzs) repozitoriyasida mavjud:
+- [`examples/express`](https://github.com/payuzs/payuzs/tree/main/examples/express) — Express webhook marshruti
+- [`examples/hono`](https://github.com/payuzs/payuzs/tree/main/examples/hono) — Web `Request` asosidagi Hono webhook marshruti

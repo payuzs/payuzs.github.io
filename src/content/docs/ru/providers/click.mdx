@@ -1,0 +1,52 @@
+---
+title: Интеграция Click
+description: Полное руководство по ссылкам оплаты Click, webhook'ам Prepare/Complete и Merchant Shop API.
+---
+
+import { Aside, Steps } from '@astrojs/starlight/components';
+
+`@payuzs/click` (также доступен через `@payuzs/sdk/click`) покрывает редирект-оплату Click, обработку webhook'ов Prepare/Complete/Cancel и методы Merchant Shop API для проверки статуса и возвратов.
+
+## Жизненный цикл платежа
+
+<Steps>
+1. **Создайте ссылку на оплату** с помощью `click.generatePaymentUrl(...)` и перенаправьте пользователя на `my.click.uz` (или `clickuz://` для приложения).
+2. **Обработайте `Prepare` (`action = 0`):** Click отправляет запрос перед списанием средств. Проверьте заказ и сумму, затем верните `{ merchantPrepareId }`.
+3. **Обработайте `Complete` (`action = 1`):** При `error === 0` Click подтверждает оплату — отметьте заказ оплаченным и верните `{ merchantConfirmId }`. При `error < 0` платёж отменён или завершился ошибкой — обработайте отмену в `onCancel` и **не** отмечайте заказ оплаченным.
+4. **Проверяйте статус или делайте возврат через Shop API:** При необходимости вызывайте `checkTransaction` или `refundTransaction` с вашим `merchantUserId`.
+</Steps>
+
+## Интеграция с Express и Hono
+
+```ts
+// Пример для Hono со стандартным Web Request
+import { ClickWebhookHandler } from "@payuzs/sdk";
+import { Hono } from "hono";
+
+const app = new Hono();
+const clickHandler = new ClickWebhookHandler({
+  serviceId: "12345",
+  merchantId: "67890",
+  secretKey: "demo_secret",
+  onPrepare: async (ctx) => ({ merchantPrepareId: `prep_${ctx.merchantTransId}` }),
+  onComplete: async (ctx) => ({ merchantConfirmId: `conf_${ctx.merchantTransId}` }),
+});
+
+app.post("/api/click/webhook", async (c) => {
+  const result = await clickHandler.handleRequest(c.req.raw);
+  return c.json(result);
+});
+```
+
+<Aside type="caution">
+  Никогда не размещайте `secretKey` или `merchantUserId` в клиентском коде и не коммитьте реальные ключи в репозиторий. В production используйте переменные окружения.
+</Aside>
+
+## Официальные источники
+
+Проверено по официальной документации Click (`2026-12-03`):
+
+- [Документация разработчика Click](https://docs.click.uz/)
+- [Click Checkout (Click Button)](https://docs.click.uz/click-button)
+- [Click Shop API (Webhook'и)](https://docs.click.uz/shop-api)
+- [Click Merchant API](https://docs.click.uz/merchant-api)
