@@ -1,11 +1,11 @@
 ---
 title: Интеграция Click
-description: Полное руководство по ссылкам оплаты Click, webhook'ам Prepare/Complete и Merchant Shop API.
+description: Полное руководство по ссылкам оплаты Click, webhook'ам Prepare/Complete и Merchant API.
 ---
 
 import { Aside, Steps } from '@astrojs/starlight/components';
 
-`@payuzs/click` (также доступен через `@payuzs/sdk/click`) покрывает редирект-оплату Click, обработку webhook'ов Prepare/Complete/Cancel и методы Merchant Shop API для проверки статуса и возвратов.
+`@payuzs/click` (также доступен через `@payuzs/sdk/click`) покрывает редирект-оплату Click, обработку webhook'ов Prepare/Complete/Cancel и весь Merchant API: статус и возврат платежа, инвойсы, токены карт, фискализацию и CLICK Pass.
 
 ## Жизненный цикл платежа
 
@@ -13,8 +13,95 @@ import { Aside, Steps } from '@astrojs/starlight/components';
 1. **Создайте ссылку на оплату** с помощью `click.generatePaymentUrl(...)` и перенаправьте пользователя на `my.click.uz` (или `clickuz://` для приложения).
 2. **Обработайте `Prepare` (`action = 0`):** Click отправляет запрос перед списанием средств. Проверьте заказ и сумму, затем верните `{ merchantPrepareId }`.
 3. **Обработайте `Complete` (`action = 1`):** При `error === 0` Click подтверждает оплату — отметьте заказ оплаченным и верните `{ merchantConfirmId }`. При `error < 0` платёж отменён или завершился ошибкой — обработайте отмену в `onCancel` и **не** отмечайте заказ оплаченным.
-4. **Проверяйте статус или делайте возврат через Shop API:** При необходимости вызывайте `checkTransaction` или `refundTransaction` с вашим `merchantUserId`.
+4. **Проверяйте статус или делайте возврат через Merchant API:** При необходимости вызывайте `checkTransaction` или `refundTransaction` с вашим `merchantUserId`.
 </Steps>
+
+## Покрытие
+
+| Область              | Методы                                                                      |
+| -------------------- | --------------------------------------------------------------------------- |
+| Ссылки на оплату     | `generatePaymentUrl` (web + `clickuz://`), `parseReturnParams`               |
+| Webhook'и Shop API   | `ClickWebhookHandler`: Prepare / Complete / Cancel с проверкой MD5           |
+| Платежи              | `checkTransaction`, `refundTransaction`                                     |
+| Инвойсы              | `createInvoice`, `getInvoiceStatus`                                         |
+| Токены карт          | `createCardToken`, `verifyCardToken`, `payWithCardToken`, `deleteCardToken` |
+| Фискализация (OFD)   | `submitFiscalItems`, `submitFiscalQrCode`, `getFiscalData`                  |
+| CLICK Pass           | `clickPassPayment`, `confirmClickPassPayment`, `setClickPassConfirmation`   |
+
+Методам Merchant API нужен `merchantUserId` в конфигурации клиента. Все они (кроме
+`getFiscalData`, который возвращает `{ paymentId, qrCodeURL }`) возвращают исходный
+конверт Click `{ error_code, error_note, ... }` — проверяйте его через
+`isClickSuccess(response)`, так как успешно завершённый промис ещё не означает успех платежа.
+
+## Инвойсы и сохранённые карты
+
+```ts
+import { ClickClient, isClickSuccess } from "@payuzs/sdk";
+
+const click = new ClickClient({
+  serviceId: "12345",
+  merchantId: "67890",
+  secretKey: "demo_secret",
+  merchantUserId: "11111",
+});
+
+// Инвойс: Click отправляет запрос на оплату на телефон клиента
+const invoice = await click.createInvoice({
+  amount: 50000,
+  phoneNumber: "998901234567",
+  merchantTransId: "order_1001",
+});
+if (!isClickSuccess(invoice)) throw new Error(invoice.error_note);
+
+// Сохранённая карта: токенизируйте один раз, затем списывайте без реквизитов
+const token = await click.createCardToken({
+  cardNumber: "8600123412341234",
+  expireDate: "0526",
+  temporary: false,
+});
+if (!isClickSuccess(token)) throw new Error(token.error_note);
+const verified = await click.verifyCardToken({ cardToken: token.card_token!, smsCode: "123456" });
+if (!isClickSuccess(verified)) throw new Error(verified.error_note);
+const charge = await click.payWithCardToken({
+  cardToken: token.card_token!,
+  amount: 50000,
+  transactionParameter: "order_1002",
+});
+if (!isClickSuccess(charge)) throw new Error(charge.error_note);
+```
+
+<Aside type="caution">
+  Номер карты, срок действия и SMS-код отправляются напрямую в Click в теле запроса. SDK их не логирует и не хранит, и ваш сервер тоже не должен.
+</Aside>
+
+## Фискализация и CLICK Pass
+
+```ts
+// Чек ОФД для завершённого платежа (суммы в тийинах)
+await click.submitFiscalItems({
+  paymentId: 987654321,
+  items: [
+    {
+      Name: "Консультационная услуга",
+      SPIC: "12345678901234567",
+      PackageCode: "1",
+      Price: 5000000,
+      Amount: 1,
+      VAT: 0,
+      VATPercent: 0,
+      CommissionInfo: { TIN: "123456789" },
+    },
+  ],
+  receivedCard: 5000000,
+});
+
+// CLICK Pass: приём оплаты по отсканированному QR
+const pass = await click.clickPassPayment({
+  otpData: "1234567415821",
+  amount: 500,
+});
+```
+
 
 ## Интеграция с фреймворками
 
@@ -46,7 +133,7 @@ app.post("/api/click/webhook", async (c) => {
 
 ## Официальные источники
 
-Проверено по официальной документации Click (`2026-12-03`):
+Проверено по официальной документации Click (`2026-12-05`):
 
 - [Документация разработчика Click](https://docs.click.uz/)
 - [Click Checkout (Click Button)](https://docs.click.uz/click-button)

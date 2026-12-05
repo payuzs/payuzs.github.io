@@ -10,7 +10,7 @@ description: payuzs qanday qilib umumiy core funksiyalarni provayder adapterlari
 | Paket | Subpath export | Vazifasi |
 | --- | --- | --- |
 | `@payuzs/sdk` | `@payuzs/sdk` | Barcha provayderlar va core yordamchilarini birlashtiruvchi asosiy paket |
-| `@payuzs/click` | `@payuzs/sdk/click` | Click to'lov havolalari, qaytish parametrlarini o'qish, Merchant Shop API va webhook'lar |
+| `@payuzs/click` | `@payuzs/sdk/click` | Click to'lov havolalari, qaytish parametrlarini o'qish, Merchant API va webhook'lar |
 | `@payuzs/core` | `@payuzs/sdk/core` | Umumiy xato klasslari, `PayuzsHttpClient`, kriptografiya (`md5`, `sha1`, `sha256`, `hmacSha256`) va interfeyslar |
 
 ## Dizayn tamoyillari

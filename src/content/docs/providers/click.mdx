@@ -1,11 +1,11 @@
 ---
 title: Click Integration
-description: End-to-end guide for Click checkout URLs, Prepare/Complete webhooks, and Merchant Shop API.
+description: End-to-end guide for Click checkout URLs, Prepare/Complete webhooks, and Merchant API.
 ---
 
 import { Aside, Steps } from '@astrojs/starlight/components';
 
-`@payuzs/click` (also re-exported via `@payuzs/sdk/click`) covers Click's redirect checkout flow, Prepare/Complete/Cancel webhook handling, and Merchant Shop API status/reversal calls.
+`@payuzs/click` (also re-exported via `@payuzs/sdk/click`) covers Click's redirect checkout flow, Prepare/Complete/Cancel webhook handling, and the full Merchant API: payment status and reversal, invoices, card tokens, fiscalization, and CLICK Pass.
 
 ## Payment Lifecycle
 
@@ -13,8 +13,95 @@ import { Aside, Steps } from '@astrojs/starlight/components';
 1. **Create a checkout URL** with `click.generatePaymentUrl(...)` and redirect the customer to `my.click.uz` (or `clickuz://` for mobile app links).
 2. **Handle `Prepare` (`action = 0`)**: Click sends a webhook before charging the card. Verify the order and amount, reserve the order, and return `{ merchantPrepareId }`.
 3. **Handle `Complete` (`action = 1`)**: When `error === 0`, Click confirms the payment—mark the order paid and return `{ merchantConfirmId }`. When `error < 0`, Click reports a failed or canceled payment—invoke `onCancel` and do **not** mark the order paid.
-4. **Verify or reverse via Shop API**: Optionally call `checkTransaction` or `refundTransaction` using your `merchantUserId`.
+4. **Verify or reverse via Merchant API**: Optionally call `checkTransaction` or `refundTransaction` using your `merchantUserId`.
 </Steps>
+
+## Coverage
+
+| Area                | Methods                                                                     |
+| ------------------- | --------------------------------------------------------------------------- |
+| Checkout links      | `generatePaymentUrl` (web + `clickuz://`), `parseReturnParams`               |
+| Shop API webhooks   | `ClickWebhookHandler`: Prepare / Complete / Cancel with MD5 verification      |
+| Payments            | `checkTransaction`, `refundTransaction`                                     |
+| Invoices            | `createInvoice`, `getInvoiceStatus`                                         |
+| Card tokens         | `createCardToken`, `verifyCardToken`, `payWithCardToken`, `deleteCardToken` |
+| Fiscalization (OFD) | `submitFiscalItems`, `submitFiscalQrCode`, `getFiscalData`                  |
+| CLICK Pass          | `clickPassPayment`, `confirmClickPassPayment`, `setClickPassConfirmation`   |
+
+Merchant API methods require `merchantUserId` in the client config and (except `getFiscalData`,
+which returns `{ paymentId, qrCodeURL }`) return Click's raw `{ error_code, error_note, ... }`
+envelope. Check those with `isClickSuccess(response)` instead of assuming a resolved
+promise means success.
+
+## Invoices and card-on-file
+
+```ts
+import { ClickClient, isClickSuccess } from "@payuzs/sdk";
+
+const click = new ClickClient({
+  serviceId: "12345",
+  merchantId: "67890",
+  secretKey: "demo_secret",
+  merchantUserId: "11111",
+});
+
+// Invoice: Click sends the payment request to the customer's phone
+const invoice = await click.createInvoice({
+  amount: 50000,
+  phoneNumber: "998901234567",
+  merchantTransId: "order_1001",
+});
+if (!isClickSuccess(invoice)) throw new Error(invoice.error_note);
+
+// Card on file: tokenize once, then charge without card details
+const token = await click.createCardToken({
+  cardNumber: "8600123412341234",
+  expireDate: "0526",
+  temporary: false,
+});
+if (!isClickSuccess(token)) throw new Error(token.error_note);
+const verified = await click.verifyCardToken({ cardToken: token.card_token!, smsCode: "123456" });
+if (!isClickSuccess(verified)) throw new Error(verified.error_note);
+const charge = await click.payWithCardToken({
+  cardToken: token.card_token!,
+  amount: 50000,
+  transactionParameter: "order_1002",
+});
+if (!isClickSuccess(charge)) throw new Error(charge.error_note);
+```
+
+<Aside type="caution">
+  Card numbers, expiry dates, and SMS codes are sent straight to Click in the request body. The SDK never logs or stores them, and your server should not either.
+</Aside>
+
+## Fiscalization and CLICK Pass
+
+```ts
+// OFD receipt for a completed payment (amounts in tiyin)
+await click.submitFiscalItems({
+  paymentId: 987654321,
+  items: [
+    {
+      Name: "Consulting service",
+      SPIC: "12345678901234567",
+      PackageCode: "1",
+      Price: 5000000,
+      Amount: 1,
+      VAT: 0,
+      VATPercent: 0,
+      CommissionInfo: { TIN: "123456789" },
+    },
+  ],
+  receivedCard: 5000000,
+});
+
+// CLICK Pass: accept a payment from a scanned QR
+const pass = await click.clickPassPayment({
+  otpData: "1234567415821",
+  amount: 500,
+});
+```
+
 
 ## Framework Integration
 
@@ -46,7 +133,7 @@ app.post("/api/click/webhook", async (c) => {
 
 ## Official References
 
-Verified against official Click documentation on `2026-12-03`:
+Verified against official Click documentation on `2026-12-05`:
 
 - [Click Developer Documentation](https://docs.click.uz/en/)
 - [Click Checkout (Click Button)](https://docs.click.uz/en/click-button)

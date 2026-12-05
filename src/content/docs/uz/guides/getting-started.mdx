@@ -8,7 +8,7 @@ import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
 `@payuzs/sdk` — O'zbekiston to'lov tizimlari va Banking-as-a-Service (BaaS) API'lari uchun tashqi bog'liqliklarsiz TypeScript/JavaScript SDK.
 
 <Aside type="note">
-  Paketlar hozirda [`payuzs/payuzs`](https://github.com/payuzs/payuzs) repozitoriyasida `0.1.0` versiyada bo'lib, npm'ga dastlabki chiqarishga tayyorlanmoqda.
+  Paketlar hozirda [`payuzs/payuzs`](https://github.com/payuzs/payuzs) repozitoriyasida `0.2.0` versiyada bo'lib, npm'ga dastlabki chiqarishga tayyorlanmoqda.
 </Aside>
 
 ## O'rnatish
@@ -22,7 +22,7 @@ import { Aside, Tabs, TabItem } from '@astrojs/starlight/components';
     pnpm run build
     pnpm --filter '@payuzs/*' pack --pack-destination ./tarballs
     # Loyihangizda:
-    # pnpm add /path/to/payuzs/tarballs/payuzs-core-0.1.0.tgz /path/to/payuzs/tarballs/payuzs-click-0.1.0.tgz /path/to/payuzs/tarballs/payuzs-sdk-0.1.0.tgz
+    # pnpm add /path/to/payuzs/tarballs/payuzs-core-0.2.0.tgz /path/to/payuzs/tarballs/payuzs-click-0.2.0.tgz /path/to/payuzs/tarballs/payuzs-sdk-0.2.0.tgz
     ```
   </TabItem>
   <TabItem label="npm">
@@ -53,7 +53,7 @@ const click = new ClickClient({
   serviceId: "12345",
   merchantId: "67890",
   secretKey: "demo_secret",
-  merchantUserId: "11111", // faqat Merchant Shop API so'rovlari uchun kerak
+  merchantUserId: "11111", // faqat Merchant API so'rovlari uchun kerak
 });
 
 // 1. To'lov sahifasi havolasini yaratish
