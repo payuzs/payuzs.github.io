@@ -28,7 +28,7 @@ Accepts a full URL, query string, or `URLSearchParams` and returns `{ paymentId,
 
 ## `isClickSuccess(response)`
 
-Returns `true` when `response.error_code === 0`. Every Merchant API method resolves with Click's raw envelope, so check this instead of relying on the promise resolving.
+Returns `true` when `response.error_code === 0`. Every Merchant API method except `getFiscalData` (which returns `{ paymentId, qrCodeURL }`) resolves with Click's raw envelope, so check this instead of relying on the promise resolving.
 
 ## Merchant API authentication
 

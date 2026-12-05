@@ -1,6 +1,6 @@
 ---
 title: Интеграция Click
-description: Полное руководство по ссылкам оплаты Click, webhook'ам Prepare/Complete и Merchant Shop API.
+description: Полное руководство по ссылкам оплаты Click, webhook'ам Prepare/Complete и Merchant API.
 ---
 
 import { Aside, Steps } from '@astrojs/starlight/components';
@@ -28,9 +28,10 @@ import { Aside, Steps } from '@astrojs/starlight/components';
 | Фискализация (OFD)   | `submitFiscalItems`, `submitFiscalQrCode`, `getFiscalData`                  |
 | CLICK Pass           | `clickPassPayment`, `confirmClickPassPayment`, `setClickPassConfirmation`   |
 
-Методам Merchant API нужен `merchantUserId` в конфигурации клиента. Они возвращают
-исходный конверт Click `{ error_code, error_note, ... }`. Проверяйте его через
-`isClickSuccess(response)`: успешно завершённый промис ещё не означает успех платежа.
+Методам Merchant API нужен `merchantUserId` в конфигурации клиента. Все они (кроме
+`getFiscalData`, который возвращает `{ paymentId, qrCodeURL }`) возвращают исходный
+конверт Click `{ error_code, error_note, ... }` — проверяйте его через
+`isClickSuccess(response)`, так как успешно завершённый промис ещё не означает успех платежа.
 
 ## Инвойсы и сохранённые карты
 
@@ -56,14 +57,17 @@ if (!isClickSuccess(invoice)) throw new Error(invoice.error_note);
 const token = await click.createCardToken({
   cardNumber: "8600123412341234",
   expireDate: "0526",
-  temporary: true,
+  temporary: false,
 });
-await click.verifyCardToken({ cardToken: token.card_token!, smsCode: "123456" });
+if (!isClickSuccess(token)) throw new Error(token.error_note);
+const verified = await click.verifyCardToken({ cardToken: token.card_token!, smsCode: "123456" });
+if (!isClickSuccess(verified)) throw new Error(verified.error_note);
 const charge = await click.payWithCardToken({
   cardToken: token.card_token!,
   amount: 50000,
   transactionParameter: "order_1002",
 });
+if (!isClickSuccess(charge)) throw new Error(charge.error_note);
 ```
 
 <Aside type="caution">

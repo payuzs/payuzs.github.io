@@ -28,7 +28,7 @@ description: Справочник API ClickClient для ссылок на оп�
 
 ## `isClickSuccess(response)`
 
-Возвращает `true`, когда `response.error_code === 0`. Каждый метод Merchant API возвращает исходный конверт Click, поэтому проверяйте его явно, а не полагайтесь на успешное завершение промиса.
+Возвращает `true`, когда `response.error_code === 0`. Каждый метод Merchant API, кроме `getFiscalData` (который возвращает `{ paymentId, qrCodeURL }`), возвращает исходный конверт Click, поэтому проверяйте его явно, а не полагайтесь на успешное завершение промиса.
 
 ## Аутентификация Merchant API
 

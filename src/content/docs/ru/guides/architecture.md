@@ -10,7 +10,7 @@ description: Как payuzs разделяет общие core-примитивы
 | Пакет | Subpath-экспорт | Назначение |
 | --- | --- | --- |
 | `@payuzs/sdk` | `@payuzs/sdk` | Объединяющий пакет с реэкспортом всех провайдеров и утилит |
-| `@payuzs/click` | `@payuzs/sdk/click` | Ссылки оплаты Click, разбор return-параметров, Merchant Shop API и webhook'и |
+| `@payuzs/click` | `@payuzs/sdk/click` | Ссылки оплаты Click, разбор return-параметров, Merchant API и webhook'и |
 | `@payuzs/core` | `@payuzs/sdk/core` | Базовые ошибки, `PayuzsHttpClient`, криптография (`md5`, `sha1`, `sha256`, `hmacSha256`) и контракты |
 
 ## Принципы разработки

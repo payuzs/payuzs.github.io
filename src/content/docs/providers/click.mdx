@@ -1,6 +1,6 @@
 ---
 title: Click Integration
-description: End-to-end guide for Click checkout URLs, Prepare/Complete webhooks, and Merchant Shop API.
+description: End-to-end guide for Click checkout URLs, Prepare/Complete webhooks, and Merchant API.
 ---
 
 import { Aside, Steps } from '@astrojs/starlight/components';
@@ -28,9 +28,10 @@ import { Aside, Steps } from '@astrojs/starlight/components';
 | Fiscalization (OFD) | `submitFiscalItems`, `submitFiscalQrCode`, `getFiscalData`                  |
 | CLICK Pass          | `clickPassPayment`, `confirmClickPassPayment`, `setClickPassConfirmation`   |
 
-Merchant API methods require `merchantUserId` in the client config and return Click's
-raw `{ error_code, error_note, ... }` envelope. Check it with `isClickSuccess(response)`
-instead of assuming a resolved promise means success.
+Merchant API methods require `merchantUserId` in the client config and (except `getFiscalData`,
+which returns `{ paymentId, qrCodeURL }`) return Click's raw `{ error_code, error_note, ... }`
+envelope. Check those with `isClickSuccess(response)` instead of assuming a resolved
+promise means success.
 
 ## Invoices and card-on-file
 
@@ -56,14 +57,17 @@ if (!isClickSuccess(invoice)) throw new Error(invoice.error_note);
 const token = await click.createCardToken({
   cardNumber: "8600123412341234",
   expireDate: "0526",
-  temporary: true,
+  temporary: false,
 });
-await click.verifyCardToken({ cardToken: token.card_token!, smsCode: "123456" });
+if (!isClickSuccess(token)) throw new Error(token.error_note);
+const verified = await click.verifyCardToken({ cardToken: token.card_token!, smsCode: "123456" });
+if (!isClickSuccess(verified)) throw new Error(verified.error_note);
 const charge = await click.payWithCardToken({
   cardToken: token.card_token!,
   amount: 50000,
   transactionParameter: "order_1002",
 });
+if (!isClickSuccess(charge)) throw new Error(charge.error_note);
 ```
 
 <Aside type="caution">

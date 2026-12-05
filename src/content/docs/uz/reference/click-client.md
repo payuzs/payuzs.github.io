@@ -28,7 +28,7 @@ To'liq URL, query satr yoki `URLSearchParams` qabul qiladi va `{ paymentId, merc
 
 ## `isClickSuccess(response)`
 
-`response.error_code === 0` bo'lganda `true` qaytaradi. Har bir Merchant API metodi Click'ning asl konvertini qaytaradi, shuning uchun promis bajarilishiga ishonish o'rniga buni tekshiring.
+`response.error_code === 0` bo'lganda `true` qaytaradi. `{ paymentId, qrCodeURL }` qaytaradigan `getFiscalData` dan tashqari har bir Merchant API metodi Click'ning asl konvertini qaytaradi, shuning uchun promis bajarilishiga ishonish o'rniga buni tekshiring.
 
 ## Merchant API autentifikatsiyasi
 

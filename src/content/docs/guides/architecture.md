@@ -10,7 +10,7 @@ description: How payuzs separates shared core primitives from provider-specific 
 | Package | Subpath Export | Responsibility |
 | --- | --- | --- |
 | `@payuzs/sdk` | `@payuzs/sdk` | Umbrella package re-exporting all providers and core helpers |
-| `@payuzs/click` | `@payuzs/sdk/click` | Click checkout URLs, return parsing, Merchant Shop API, and webhooks |
+| `@payuzs/click` | `@payuzs/sdk/click` | Click checkout URLs, return parsing, Merchant API, and webhooks |
 | `@payuzs/core` | `@payuzs/sdk/core` | Shared error classes, `PayuzsHttpClient`, crypto (`md5`, `sha1`, `sha256`, `hmacSha256`), and interfaces |
 
 ## Design Principles
