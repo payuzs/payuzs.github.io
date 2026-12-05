@@ -88,5 +88,10 @@ const webhook = new ClickWebhookHandler({
 ## Примеры для фреймворков
 
 Рабочие примеры с тестами доступны в [`payuzs/payuzs`](https://github.com/payuzs/payuzs):
-- [`examples/express`](https://github.com/payuzs/payuzs/tree/main/examples/express) — маршрут webhook для Express
-- [`examples/hono`](https://github.com/payuzs/payuzs/tree/main/examples/hono) — маршрут webhook для Hono на базе Web `Request`
+- [`examples/express`](https://github.com/payuzs/payuzs/tree/main/examples/express) — маршрут webhook для Express с разбором JSON и URL-encoded тел
+- [`examples/hono`](https://github.com/payuzs/payuzs/tree/main/examples/hono) — маршрут webhook для Hono на базе объекта Web `Request`
+- [`examples/fastify`](https://github.com/payuzs/payuzs/tree/main/examples/fastify) — маршруты Fastify для ссылки на оплату и webhook
+- [`examples/nestjs`](https://github.com/payuzs/payuzs/tree/main/examples/nestjs) — контроллер и сервис NestJS для checkout и webhook
+- [`examples/nextjs`](https://github.com/payuzs/payuzs/tree/main/examples/nextjs) — route handlers Next.js App Router для checkout и webhook
+- [`examples/telegram-grammy`](https://github.com/payuzs/payuzs/tree/main/examples/telegram-grammy) — Telegram-бот на grammY, создающий ссылки на оплату Click и подтверждающий платежи
+- [`examples/cloudflare-worker`](https://github.com/payuzs/payuzs/tree/main/examples/cloudflare-worker) — Cloudflare Worker с маршрутами checkout и webhook
