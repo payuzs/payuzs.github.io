@@ -9,7 +9,7 @@ description: Supported and planned Uzbekistan payment gateways and Banking-as-a-
 
 | Provider / Area | Status | Planned Scope |
 | --- | --- | --- |
-| **Click** (`@payuzs/click`) | Implemented (`0.1.1`) | Checkout URLs, return param parsing, Prepare/Complete/Cancel webhooks, Merchant API status & refund (invoice, card tokens, fiscalization and CLICK Pass in 0.2.0) |
+| **Click** (`@payuzs/click`) | Implemented (`0.2.0`) | Checkout URLs, return param parsing, Prepare/Complete/Cancel webhooks, Merchant API status & refund, invoices, card tokens, fiscalization, and CLICK Pass |
 | **Payme** | Planned | Merchant JSON-RPC (`CheckPerformTransaction`, `CreateTransaction`, `PerformTransaction`, `CancelTransaction`), checkout links |
 | **Uzum Bank / Pay** | Planned | Checkout & webhook verification |
 | **Paynet / Uzcard / Humo / BaaS APIs** | Community requests open | Tracked via [Provider Request issues](https://github.com/payuzs/.github/blob/main/.github/ISSUE_TEMPLATE/provider_request.yml) |

@@ -5,7 +5,7 @@ description: Click to'lov havolalari, Prepare/Complete webhook'lari va Merchant 
 
 import { Aside, Steps } from '@astrojs/starlight/components';
 
-`@payuzs/click` (`@payuzs/sdk/click` orqali ham mavjud) Click to'lov sahifasiga yo'naltirish, Prepare/Complete/Cancel webhook'larini qayta ishlash va Merchant Shop API status/qaytarish so'rovlarini qamrab oladi.
+`@payuzs/click` (`@payuzs/sdk/click` orqali ham mavjud) Click to'lov sahifasiga yo'naltirish, Prepare/Complete/Cancel webhook'larini qayta ishlash va to'liq Merchant API'ni qamrab oladi: to'lov holati va qaytarish, invoicelar, karta tokenlari, fiskalizatsiya va CLICK Pass.
 
 ## To'lov hayotiy sikli
 
@@ -13,8 +13,92 @@ import { Aside, Steps } from '@astrojs/starlight/components';
 1. **To'lov havolasini yarating:** `click.generatePaymentUrl(...)` orqali URL oling va foydalanuvchini `my.click.uz` (yoki ilova uchun `clickuz://`) ga yo'naltiring.
 2. **`Prepare` (`action = 0`) ni qayta ishlang:** Click kartadan pul yechishdan oldin webhook yuboradi. Buyurtma va summani tekshirib, `{ merchantPrepareId }` qaytaring.
 3. **`Complete` (`action = 1`) ni qayta ishlang:** `error === 0` bo'lganda Click to'lov tasdiqlanganini bildiradi — buyurtmani to'langan deb belgilab, `{ merchantConfirmId }` qaytaring. `error < 0` bo'lganda esa to'lov bekor qilingan bo'ladi — `onCancel` orqali bekor qilishni bajaring va buyurtmani to'langan deb belgilamang.
-4. **Shop API orqali tekshirish yoki qaytarish:** Zarur bo'lganda `merchantUserId` bilan `checkTransaction` yoki `refundTransaction` chaqiring.
+4. **Merchant API orqali tekshirish yoki qaytarish:** Zarur bo'lganda `merchantUserId` bilan `checkTransaction` yoki `refundTransaction` chaqiring.
 </Steps>
+
+## Qamrov
+
+| Soha                 | Metodlar                                                                    |
+| -------------------- | --------------------------------------------------------------------------- |
+| To'lov havolalari    | `generatePaymentUrl` (web + `clickuz://`), `parseReturnParams`               |
+| Shop API webhook'lari| `ClickWebhookHandler`: Prepare / Complete / Cancel va MD5 tekshiruvi          |
+| To'lovlar            | `checkTransaction`, `refundTransaction`                                     |
+| Invoicelar           | `createInvoice`, `getInvoiceStatus`                                         |
+| Karta tokenlari      | `createCardToken`, `verifyCardToken`, `payWithCardToken`, `deleteCardToken` |
+| Fiskalizatsiya (OFD) | `submitFiscalItems`, `submitFiscalQrCode`, `getFiscalData`                  |
+| CLICK Pass           | `clickPassPayment`, `confirmClickPassPayment`, `setClickPassConfirmation`   |
+
+Merchant API metodlari klient sozlamasida `merchantUserId` talab qiladi va Click'ning
+asl `{ error_code, error_note, ... }` javobini qaytaradi. Muvaffaqiyatni
+`isClickSuccess(response)` bilan tekshiring: bajarilgan promis hali to'lov muvaffaqiyati
+degani emas.
+
+## Invoicelar va saqlangan kartalar
+
+```ts
+import { ClickClient, isClickSuccess } from "@payuzs/sdk";
+
+const click = new ClickClient({
+  serviceId: "12345",
+  merchantId: "67890",
+  secretKey: "demo_secret",
+  merchantUserId: "11111",
+});
+
+// Invoice: Click to'lov so'rovini mijoz telefoniga yuboradi
+const invoice = await click.createInvoice({
+  amount: 50000,
+  phoneNumber: "998901234567",
+  merchantTransId: "order_1001",
+});
+if (!isClickSuccess(invoice)) throw new Error(invoice.error_note);
+
+// Saqlangan karta: bir marta tokenlashtirib, keyin rekvizitlarsiz yechib oling
+const token = await click.createCardToken({
+  cardNumber: "8600123412341234",
+  expireDate: "0526",
+  temporary: true,
+});
+await click.verifyCardToken({ cardToken: token.card_token!, smsCode: "123456" });
+const charge = await click.payWithCardToken({
+  cardToken: token.card_token!,
+  amount: 50000,
+  transactionParameter: "order_1002",
+});
+```
+
+<Aside type="caution">
+  Karta raqami, amal qilish muddati va SMS kod so'rov tanasida to'g'ridan-to'g'ri Click'ga yuboriladi. SDK ularni log qilmaydi va saqlamaydi; serveringiz ham saqlamasligi kerak.
+</Aside>
+
+## Fiskalizatsiya va CLICK Pass
+
+```ts
+// Yakunlangan to'lov uchun OFD cheki (summalar tiyinda)
+await click.submitFiscalItems({
+  paymentId: 987654321,
+  items: [
+    {
+      Name: "Konsalting xizmati",
+      SPIC: "12345678901234567",
+      PackageCode: "1",
+      Price: 5000000,
+      Amount: 1,
+      VAT: 0,
+      VATPercent: 0,
+      CommissionInfo: { TIN: "123456789" },
+    },
+  ],
+  receivedCard: 5000000,
+});
+
+// CLICK Pass: skanerlangan QR orqali to'lovni qabul qilish
+const pass = await click.clickPassPayment({
+  otpData: "1234567415821",
+  amount: 500,
+});
+```
+
 
 ## Freymvorklar bilan integratsiya
 
@@ -46,7 +130,7 @@ app.post("/api/click/webhook", async (c) => {
 
 ## Rasmiy manbalar
 
-`2026-12-03` sanasida Click rasmiy hujjatlari asosida tekshirilgan:
+`2026-12-05` sanasida Click rasmiy hujjatlari asosida tekshirilgan:
 
 - [Click dasturchilar hujjatlari](https://docs.click.uz/uz/)
 - [Click Checkout (Click Button)](https://docs.click.uz/uz/click-button)
