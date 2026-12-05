@@ -2,7 +2,7 @@
 
 # payuzs.github.io
 
-Единый публичный сайт документации [payuzs](https://github.com/payuzs), размещённый по адресу **https://payuzs.github.io/** и построенный на [Astro Starlight](https://starlight.astro.build/).
+Единый публичный сайт документации [payuzs](https://github.com/payuzs), размещённый по адресу **https://payuzs.github.io** и построенный на [Astro Starlight](https://starlight.astro.build/).
 
 ## Языки документации
 

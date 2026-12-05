@@ -107,7 +107,7 @@ export default defineConfig({
           publisher: {
             type: "Organization",
             name: "payuzs",
-            url: "https://payuzs.github.io/",
+            url: "https://payuzs.github.io",
             logo: "https://payuzs.github.io/favicon.svg",
             sameAs: ["https://github.com/payuzs"],
           },

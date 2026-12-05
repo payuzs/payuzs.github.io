@@ -2,7 +2,7 @@
 
 # payuzs.github.io
 
-[payuzs](https://github.com/payuzs) uchun **https://payuzs.github.io/** manzilida joylashgan va [Astro Starlight](https://starlight.astro.build/) asosida qurilgan umumiy ochiq hujjatlar sayti.
+[payuzs](https://github.com/payuzs) uchun **https://payuzs.github.io** manzilida joylashgan va [Astro Starlight](https://starlight.astro.build/) asosida qurilgan umumiy ochiq hujjatlar sayti.
 
 ## Hujjat tillari
 

@@ -2,7 +2,7 @@
 
 # payuzs.github.io
 
-Unified public documentation site for [payuzs](https://github.com/payuzs), hosted at **https://payuzs.github.io/** and built with [Astro Starlight](https://starlight.astro.build/).
+Unified public documentation site for [payuzs](https://github.com/payuzs), hosted at **https://payuzs.github.io** and built with [Astro Starlight](https://starlight.astro.build/).
 
 ## Languages
 
